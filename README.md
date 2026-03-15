@@ -1,11 +1,14 @@
 # TodoApi
 
-API web basée sur un contrôleur avec ASP.NET Core, Entity Framework InMemory, sécurisée avec JWT et ASP.NET Core Identity.
+**Auteure** : Aissatou Fofana  
+**TP** : Créer une API web basée sur un contrôleur avec ASP.NET Core
+
+API web RESTful basée sur un contrôleur avec ASP.NET Core, Entity Framework InMemory, sécurisée avec JWT (JSON Web Token) et ASP.NET Core Identity.
 
 ## Liens
 
 - **Swagger (production)** : https://todoapi-3xoi.onrender.com/swagger
-- **GitHub** : https://github.com/NdellaDiop/TodoApi
+- **GitHub** : https://github.com/AissatouFOFANA/TodoApi
 
 ---
 
@@ -21,7 +24,7 @@ API web basée sur un contrôleur avec ASP.NET Core, Entity Framework InMemory, 
 
 ### 1. Cloner le dépôt
 ```bash
-git clone https://github.com/NdellaDiop/TodoApi.git
+git clone https://github.com/AissatouFOFANA/TodoApi.git
 cd TodoApi
 ```
 
@@ -44,13 +47,12 @@ http://localhost:5200/swagger
 
 ## Déploiement sur Render
 
-### 1. Initialiser Git et pousser sur GitHub
+### 1. Pousser sur GitHub
 ```bash
-git init
 git add .
 git commit -m "Initial commit"
 git branch -M main
-git remote add origin https://github.com/VOTRE_USERNAME/TodoApi.git
+git remote add origin https://github.com/AissatouFOFANA/TodoApi.git
 git push -u origin main
 ```
 
@@ -60,7 +62,7 @@ Allez sur https://render.com et inscrivez-vous avec GitHub.
 ### 3. Créer un nouveau service sur Render
 - Cliquez sur **New +** → **Web Service**
 - Onglet **Public Git Repository**
-- Collez l'URL : `https://github.com/NdellaDiop/TodoApi`
+- Collez l'URL : `https://github.com/AissatouFOFANA/TodoApi`
 - Cliquez **Continue**
 
 ### 4. Configurer le service
@@ -73,7 +75,7 @@ Allez sur https://render.com et inscrivez-vous avec GitHub.
 | Runtime | Docker |
 | Instance Type | Free |
 
-### 5. Créer le Dockerfile
+### 5. Dockerfile
 Le projet contient un Dockerfile à la racine :
 ```dockerfile
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
@@ -99,6 +101,24 @@ Pour redéployer manuellement :
 git add .
 git commit -m "Update"
 git push
+```
+
+---
+
+## Architecture du projet
+
+```
+TodoApi/
+├── Controllers/
+│   ├── AuthController.cs        # Endpoints d'authentification (register, login)
+│   └── TodoItemsController.cs   # CRUD des tâches (protégé par JWT)
+├── Models/
+│   ├── TodoContext.cs           # DbContext Entity Framework + Identity
+│   ├── TodoItem.cs              # Modèle de données
+│   └── TodoItemDTO.cs           # Data Transfer Object
+├── Program.cs                   # Configuration de l'application
+├── Dockerfile                   # Image Docker pour Render
+└── appsettings.json             # Configuration JWT, ports
 ```
 
 ---
@@ -154,19 +174,47 @@ Réponse :
 
 ### Étape 3 — Utiliser le token dans Swagger
 - Cliquez sur **Authorize 🔒**
-- Entrez votre token (sans "Bearer")
+- Entrez : `Bearer {votre_token}`
 - Cliquez **Authorize**
+
+### Étape 4 — Créer une tâche (admin)
+```json
+POST /api/TodoItems
+Authorization: Bearer {token}
+{
+  "name": "Faire mes devoirs",
+  "isComplete": false
+}
+```
+
+### Étape 5 — Lister toutes les tâches
+```
+GET /api/TodoItems
+Authorization: Bearer {token}
+```
 
 ---
 
 ## Technologies utilisées
 
-- ASP.NET Core 10
-- Entity Framework Core InMemory
-- ASP.NET Core Identity
-- JWT Bearer Authentication
-- NSwag / Swagger UI
-- Render (hébergement cloud)
+| Technologie | Rôle |
+|-------------|------|
+| ASP.NET Core 10 | Framework web |
+| Entity Framework Core InMemory | Base de données en mémoire |
+| ASP.NET Core Identity | Gestion des utilisateurs et rôles |
+| JWT Bearer Authentication | Sécurisation des endpoints |
+| NSwag / Swagger UI | Documentation interactive de l'API |
+| Render | Hébergement cloud (Docker) |
 
 ---
 
+## Sécurité
+
+- Les endpoints de lecture (`GET`) nécessitent un **token JWT valide**
+- Les endpoints de modification (`POST`, `PUT`, `DELETE`) nécessitent le **rôle admin**
+- Les mots de passe sont hashés par ASP.NET Core Identity
+- Les tokens JWT expirent après **3 heures**
+
+---
+
+*Travail Pratique — Module .NET — Aissatou Fofana*
